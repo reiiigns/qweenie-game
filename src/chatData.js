@@ -92,6 +92,72 @@ export const chatData = {
     'w̷h̷y̷ ̷a̷r̴e̷ ̴y̴o̷u̷ ̷h̶e̴r̷e̸',
     's̸t̸a̸y̷',
     'i̶t̸ ̶s̷a̸w̶ ̶y̶o̴u̷',
-    'Q̶̃͐̿́ẅ̷͚͈̤e̷̾̽͋͝e̶͂̑͒̓ṅ̷̀̈̚i̷̍͐̂̅e̴̻͑͌',
+    'Q̶̃͐̿́ẅ̷͚͈̤e̷̾̽͋͝e̶͂̑͒̓ṅ̷̀̈̚i̷̍͐̂̅e̴̻͑͌',
+  ],
+
+  // Room 2 — chat starts reacting to the player
+  awarenessLines: [
+    'why are you just standing there',
+    'look at the screen',
+    'hello?',
+    'we can see you',
+    'move',
+    'turn around',
+    'bro are you even watching',
+    'answer',
+    'are you there',
+    'stop staring',
+    "don't just stand there",
+  ],
+
+  // Room 3 — copying / echoing
+  bleedLines: [
+    'you moved',
+    'you stopped',
+    'you blinked',
+    'hello',
+    'hello?',
+    'hello???',
+    "they're copying me",
+    'say it again',
+    'same',
+    'me too',
+  ],
+
+  // Room 4 — unified voice, no more individuality
+  unifiedLines: [
+    'we see you',
+    'stay here',
+    'we know',
+    'we remember',
+    'you stayed',
+    'you watched',
+    'we are here',
+    "you're with us",
+    'one of us',
+    'stay',
+    'do not leave',
+  ],
+
+  // Room 5 — direct address, identity reveal
+  revealLines: [
+    'you stayed',
+    'you watched',
+    "you're here with me",
+    'i see you',
+    'hi',
+    "it's me",
+    'do you remember me',
+    'you came back',
+    'do you like the costume',
+    'i made this for you',
+    'stay',
+  ],
+
+  // Room 5 — signature beat
+  dontMove: [
+    "don't move",
+    'stay still',
+    'do not move',
   ],
 };

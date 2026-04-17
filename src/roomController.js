@@ -117,9 +117,17 @@ export function createRoomController({
   // initial sync
   enterRoom(currentRoom);
 
+  function jumpTo(room) {
+    currentRoom = Math.max(1, Math.min(5, room));
+    hasTriggeredRoom = true;
+    roomLock = true;
+    enterRoom(currentRoom);
+  }
+
   return {
     update,
     nextRoom,
+    jumpTo,
     getCurrentRoom: () => currentRoom,
   };
 }
