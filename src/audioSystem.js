@@ -8,6 +8,7 @@ export function createAudioSystem(rand) {
   let intensity = 0;
 
   function setRoom(room) {
+    if (room === currentRoom) return;
     currentRoom = room;
 
     // map room → intensity target

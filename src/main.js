@@ -340,7 +340,7 @@ if (room !== lastRoomSeen) {
   screenCtx.fillStyle = 'rgba(0,0,0,0.3)';
   screenCtx.fillRect(0, 0, 512, 512);
 
-  if (room === 1 || time - lastMessageTime > nextMessageDelay) {
+  if (time - lastMessageTime > nextMessageDelay) {
     lastMessageTime = time;
 
     // 👇 generate NEXT delay immediately
@@ -433,14 +433,13 @@ function animate(time) {
     camera,
     screenMessages,
   });
-  if (typeof roomController.forceInit === 'function') {
-    roomController.forceInit();
-  }
   const currentRoomIndex = roomController.getCurrentRoom();
   audioSystem.setRoom(currentRoomIndex);
-  if (rooms[currentRoomIndex]) {
-    screenCtx = rooms[currentRoomIndex].screenCtx;
-    screenTexture = rooms[currentRoomIndex].screenTexture;
+  // Rooms are human-numbered 1..5; the rooms[] array is 0-indexed.
+  const physicalIndex = currentRoomIndex - 1;
+  if (rooms[physicalIndex]) {
+    screenCtx = rooms[physicalIndex].screenCtx;
+    screenTexture = rooms[physicalIndex].screenTexture;
   }
   drawScreenChat(time);
 
@@ -460,15 +459,13 @@ document.body.addEventListener('click', async () => {
 
   await audioSystem.resume();
 
-  console.log('Audio unlocked');
-}, { once: true });
-
-  // required for speech synthesis on some browsers
   if (speechSynthesis.speaking) {
     speechSynthesis.cancel();
   }
   speechSynthesis.resume?.();
-});
+
+  console.log('Audio unlocked');
+}, { once: true });
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
