@@ -5,6 +5,7 @@ export function createRoomController({
   chatSystem,
 }) {
   let currentRoom = 1;
+  let previousRoom = 1;
 
   let lastZ = 0;
   let hasTriggeredRoom = false;
@@ -15,10 +16,13 @@ export function createRoomController({
 
   function enterRoom(room) {
     console.log('Entering Room', room);
+    previousRoom = currentRoom;
+    currentRoom = room;
 
     if (audioSystem?.setRoom) {
       audioSystem.setRoom(room);
     }
+
 
     switch (room) {
       case 1:
@@ -129,5 +133,6 @@ export function createRoomController({
     nextRoom,
     jumpTo,
     getCurrentRoom: () => currentRoom,
+    getPreviousRoom: () => previousRoom,
   };
 }
