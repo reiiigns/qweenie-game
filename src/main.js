@@ -9,26 +9,24 @@ import { createRoomController } from './roomController.js';
 import { createRoom, createProps, createCurvedCorridor, createHotdogSilhouette, createWallImages, ROOM_SIZE } from './geometry.js';
 import { createPSXEffect } from './psxEffect.js';
 
-// Hardcoded list of textures to avoid build issues.
-const WALL_TEXTURE_PATHS = [
-    './qweenie-imgs/ahh.png',
-    './qweenie-imgs/bb.png',
-    './qweenie-imgs/bb2.png',
-    './qweenie-imgs/HappyBeebs.jpg',
-    './qweenie-imgs/image.png',
-    './qweenie-imgs/MadBeebs.jpg',
-    './qweenie-imgs/Screenshot_2025-06-25_210242.png',
-    './qweenie-imgs/screm.png',
-    './qweenie-imgs/what-huh.png'
-];
-
+// Auto-discover wall images dropped into src/qweenie-imgs/. Vite's import.meta.glob
+// scans the source tree at build time - add/remove files and they're picked up
+// automatically (requires a dev-server hot reload or fresh build).
+const _wallImageMods = import.meta.glob('./qweenie-imgs/*.{png,jpg,jpeg,webp,gif,PNG,JPG,JPEG,WEBP,GIF}', {
+    eager: true,
+    import: 'default',
+});
 const _wallTexLoader = new THREE.TextureLoader();
-const WALL_TEXTURES = WALL_TEXTURE_PATHS.map((path) => {
-    const tex = _wallTexLoader.load(path);
+const WALL_TEXTURES = Object.values(_wallImageMods).map((url) => {
+    const tex = _wallTexLoader.load(url);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
 });
 console.log('[wall-images] loaded', WALL_TEXTURES.length, 'textures from src/qweenie-imgs/');
+
+// TWEAK — wall image frequency per room (index 0 = Room 1). Increases with dread.
+// Room 1-2 are clean; Room 3 has a few scattered images, Room 5 is covered in them.
+const WALL_IMAGE_COUNTS = [0, 0, 3, 7, 12];
 
 // ------------------- UTIL -------------------
 function hashString(str) {
@@ -299,7 +297,6 @@ const DIR_PLUS_X = new THREE.Vector3(+1, 0, 0);
 
 // TWEAK - wall image frequency per room (index 0 = Room 1). Increases with dread.
 // Room 1-2 are clean; Room 3 has a few scattered images, Room 5 is covered in them.
-const WALL_IMAGE_COUNTS = [0, 0, 3, 7, 32];
 
 const rooms = [];
 for (let i = 0; i < 5; i++) {
