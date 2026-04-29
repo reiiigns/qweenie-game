@@ -392,6 +392,7 @@ export function createWallImages({ group, count, rand, textures }) {
   // We reject placements that overlap already-placed rects on the same wall, with
   // WALL_IMAGE_PADDING breathing room. If no slot found in MAX_TRIES attempts, skip.
   const placed = [[], [], []]; // per-wall: 0=+Z, 1=-X, 2=+X
+  const recentTextures = [];
   const overlaps = (wall, u, v, hu, hv) => {
     for (const r of placed[wall]) {
       if (Math.abs(u - r.u) < hu + r.hu + WALL_IMAGE_PADDING &&
@@ -399,23 +400,39 @@ export function createWallImages({ group, count, rand, textures }) {
     }
     return false;
   };
+  const hasNearbyDuplicate = (wall, u, v, hu, hv, tex) => {
+    for (const r of placed[wall]) {
+      if (r.tex !== tex) continue;
+      if (Math.abs(u - r.u) < hu + r.hu + 0.9 &&
+          Math.abs(v - r.v) < hv + r.hv + 0.9) return true;
+    }
+    return false;
+  };
+  const pickTexture = () => {
+    if (textures.length <= 1) return textures[0];
+    for (let tries = 0; tries < 8; tries++) {
+      const tex = textures[Math.floor(rand() * textures.length)];
+      if (!recentTextures.includes(tex)) return tex;
+    }
+    return textures[Math.floor(rand() * textures.length)];
+  };
 
   for (let i = 0; i < count; i++) {
-    const tex = textures[Math.floor(rand() * textures.length)];
-    const img = tex.image;
-    const aspect = (img && img.width && img.height) ? (img.width / img.height) : 1;
-    const h  = WALL_IMAGE_HEIGHT;
-    const w  = h * aspect;
-    const hu = w / 2;
-    const hv = h / 2;
-
-    // Per-wall usable v range (vertical) — leave a little floor/ceiling breathing room.
-    const vMin = 0.2 + hv;
-    const vMax = ROOM_HEIGHT - 0.2 - hv;
-    if (vMax <= vMin) continue; // image too tall for the room — give up
-
     let placedIt = false;
     for (let tries = 0; tries < WALL_IMAGE_MAX_TRIES && !placedIt; tries++) {
+      const tex = pickTexture();
+      const img = tex.image;
+      const aspect = (img && img.width && img.height) ? (img.width / img.height) : 1;
+      const h  = WALL_IMAGE_HEIGHT;
+      const w  = h * aspect;
+      const hu = w / 2;
+      const hv = h / 2;
+
+      // Per-wall usable v range (vertical) — leave a little floor/ceiling breathing room.
+      const vMin = 0.2 + hv;
+      const vMax = ROOM_HEIGHT - 0.2 - hv;
+      if (vMax <= vMin) continue; // image too tall for the room — give up
+
       // Pick wall: 0 = +Z (outer), 1 = -X, 2 = +X. Never -Z (TV wall).
       const wall = Math.floor(rand() * 3);
       let u, px, pz, rotY;
@@ -442,8 +459,11 @@ export function createWallImages({ group, count, rand, textures }) {
 
       const v = vMin + rand() * (vMax - vMin);
       if (overlaps(wall, u, v, hu, hv)) continue;
+      if (hasNearbyDuplicate(wall, u, v, hu, hv, tex)) continue;
 
-      placed[wall].push({ u, v, hu, hv });
+      placed[wall].push({ u, v, hu, hv, tex });
+      recentTextures.push(tex);
+      if (recentTextures.length > Math.min(6, textures.length - 1)) recentTextures.shift();
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(w, h),
         new THREE.MeshBasicMaterial({ map: tex, transparent: true })
@@ -471,7 +491,7 @@ export function createHotdogSilhouette() {
   const group = new THREE.Group();
   group.userData.mixer = null;
 
-  getGLTFLoader().load('/hotdog-new.glb', (gltf) => {
+  getGLTFLoader().load(`${import.meta.env.BASE_URL}hotdog-new.glb`, (gltf) => {
     const model = gltf.scene;
     model.scale.setScalar(3.0);
     model.rotation.y = -Math.PI / 2;
@@ -484,6 +504,32 @@ export function createHotdogSilhouette() {
       group.userData.mixer = mixer;
     }
   });
+
+  return group;
+}
+
+export function createCameraButton() {
+  const group = new THREE.Group();
+
+  const buttonBase = new THREE.Mesh(
+    new THREE.BoxGeometry(0.35, 0.45, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.8 })
+  );
+  buttonBase.position.set(0, 0, 0.06);
+  group.add(buttonBase);
+
+  const buttonTop = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.14, 0.1, 16),
+    new THREE.MeshStandardMaterial({ color: 0xcc0000, roughness: 0.4, emissive: 0x440000 })
+  );
+  buttonTop.rotation.x = Math.PI / 2;
+  buttonTop.position.set(0, 0, 0.16);
+  buttonTop.userData.isInteractable = true;
+  buttonTop.userData.interactionType = 'camera';
+  group.add(buttonTop);
+
+  group.userData.isInteractable = true;
+  group.userData.interactionType = 'camera';
 
   return group;
 }
