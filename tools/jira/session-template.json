@@ -1,0 +1,29 @@
+{
+  "title": "Codex session update",
+  "summary": "Short summary of what changed in this session.",
+  "status": "Done",
+  "goals": [
+    {
+      "title": "Improve chat text layout",
+      "description": "Stabilize wrapped-line spacing and bottom clipping on in-world chat surfaces.",
+      "status": "To Do"
+    }
+  ],
+  "bugs": [
+    {
+      "title": "Wrapped chat lines create uneven vertical spacing",
+      "description": "Investigate line-height and baseline calculations inside the screen chat renderer.",
+      "severity": "Medium"
+    }
+  ],
+  "completed": [
+    "Describe completed implementation work here."
+  ],
+  "next": [
+    "Describe the next useful follow-up here."
+  ],
+  "links": [
+    "README.md",
+    "QWEENIE_GAME_OUTLINE.md"
+  ]
+}
