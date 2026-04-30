@@ -3,19 +3,22 @@ export function createRoomController({
   chatData,
   audioSystem,
   chatSystem,
+  roomCenters,
+  roomYaws,
 }) {
   let currentRoom = 1;
   let previousRoom = 1;
 
   let lastZ = 0;
   let hasTriggeredRoom = false;
-  let roomLock = false; // 🔧 prevents multi-trigger bursts
+  let roomLock = false;
 
   const ROOM_TRIGGER_Z = -7.5;
   const ROOM_RESET_Z = -6.5;
+  const ROOM_SIZE = 8;
+  const ROOM_DETECTION_THRESHOLD = ROOM_SIZE / 2 + 1;
 
   function enterRoom(room) {
-    console.log('Entering Room', room);
     previousRoom = currentRoom;
     currentRoom = room;
 
@@ -23,45 +26,76 @@ export function createRoomController({
       audioSystem.setRoom(room);
     }
 
-
-    switch (room) {
-      case 1:
-        // 🔧 ensure room 1 always starts clean
-        console.log('Room 1 initialized');
-        break;
-
-      case 2:
-      case 3:
-      case 4:
-      case 5:
-        break;
-    }
   }
 
   function nextRoom() {
     currentRoom++;
+    if (currentRoom > 5) currentRoom = 1;
     enterRoom(currentRoom);
   }
 
+  function isPlayerInRoom(playerPos, roomCenter, roomYaw) {
+    const localPos = playerPos.clone().sub(roomCenter);
+    const cy = Math.cos(-roomYaw);
+    const sy = Math.sin(-roomYaw);
+    const localX = localPos.x * cy - localPos.z * sy;
+    const localZ = localPos.x * sy + localPos.z * cy;
+    
+    return Math.abs(localX) < ROOM_SIZE / 2 && Math.abs(localZ) < ROOM_SIZE / 2;
+  }
+
+  function isValidTransition(fromRoom, toRoom) {
+    const validTransitions = {
+      1: [2, 5],
+      2: [1, 3],
+      3: [2, 4],
+      4: [3, 5],
+      5: [4, 1]
+    };
+    return validTransitions[fromRoom]?.includes(toRoom);
+  }
+
   function update(delta, { player, screenMessages }) {
-    const z = player.object.position.z;
+    const playerPos = player.object.position;
 
-    // ---------------- ROOM TRANSITION ----------------
-    const crossedForward =
-      lastZ > ROOM_TRIGGER_Z && z <= ROOM_TRIGGER_Z;
+    if (roomCenters && roomCenters.length > 0) {
+      let detectedRoom = null;
+      let minDist = Infinity;
 
-    if (crossedForward && !hasTriggeredRoom && !roomLock) {
-      hasTriggeredRoom = true;
-      roomLock = true; // 🔒 lock prevents double triggers
-      nextRoom();
+      for (let i = 0; i < roomCenters.length; i++) {
+        if (isPlayerInRoom(playerPos, roomCenters[i], roomYaws[i])) {
+          const dist = playerPos.distanceTo(roomCenters[i]);
+          if (dist < minDist) {
+            minDist = dist;
+            detectedRoom = i + 1;
+          }
+        }
+      }
+
+      if (detectedRoom && detectedRoom !== currentRoom) {
+        if (isValidTransition(currentRoom, detectedRoom)) {
+          enterRoom(detectedRoom);
+        }
+      }
+    } else {
+      const z = playerPos.z;
+
+      const crossedForward =
+        lastZ > ROOM_TRIGGER_Z && z <= ROOM_TRIGGER_Z;
+
+      if (crossedForward && !hasTriggeredRoom && !roomLock) {
+        hasTriggeredRoom = true;
+        roomLock = true;
+        nextRoom();
+      }
+
+      if (z > ROOM_RESET_Z) {
+        hasTriggeredRoom = false;
+        roomLock = false;
+      }
+
+      lastZ = z;
     }
-
-    if (z > ROOM_RESET_Z) {
-      hasTriggeredRoom = false;
-      roomLock = false; // 🔓 unlock when player clearly resets
-    }
-
-    lastZ = z;
 
     // ---------------- ROOM BEHAVIOR ----------------
 
