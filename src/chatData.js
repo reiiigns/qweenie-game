@@ -27,6 +27,9 @@ export const chatData = {
     'justsomekat',
     'brifney',
     'justdollymama',
+	'sean3728',
+	'spooghett_',
+	'TheDarkGothicLord',
   ],
 
   messages: [
@@ -80,10 +83,25 @@ export const chatData = {
     'YEAH LICK EM',
     'LICK THEM GOOD BB',
     'subscribed with Prime',
-    'what is actually happening rn',
+    'what is actually happening right now',
     'hell yeah brother',
     'chat?',
     ':smile:',
+	"the female hyena gives birth through her pee hole?",
+	"pee plops",
+	"im scared",
+	"!panic",
+	"if yall ever wondered why cat sex is so unbelievably loud, its cuz the dicks are spikey so they can scrape the sperm out. Hurts like a bitch",
+	"the problem with cat sex",
+	"is this a lie?",
+	"sperm scraper for life",
+	"ever heard of a waterballoon smack the ground and explode? thats how it sounds to pee out of our big pee holes",
+	"fish-tater",
+	"SHE'S A FISH??",
+	"the committee is concerned...",
+	"has someone fucked a mchicken or somth i dont know about",
+	
+	
   ],
 
   corrupted: [
@@ -121,6 +139,7 @@ export const chatData = {
     "they're copying me",
     'say it again',
     'same',
+	'Qweenie',
     'me too',
   ],
 
@@ -134,6 +153,7 @@ export const chatData = {
     'you watched',
     'we are here',
     "you're with us",
+	"Qweenie?",
     'one of us',
     'stay',
     'do not leave',
@@ -149,8 +169,11 @@ export const chatData = {
     "it's me",
     'do you remember me',
     'you came back',
+	'Qweenie',
     'do you like the costume',
     'i made this for you',
+    'happy anniversary',
+    'happy streamiversary',
     'stay',
   ],
 
