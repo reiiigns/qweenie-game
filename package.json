@@ -6,7 +6,14 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy:site": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/deploy-to-site.ps1",
+    "deploy:site:dry": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/deploy-to-site.ps1 -DryRun",
+    "jira:cloud-id": "node tools/jira/cloud-id.mjs",
+    "jira:projects": "node tools/jira/projects.mjs",
+    "jira:permissions": "node tools/jira/permissions.mjs",
+    "jira:status": "node tools/jira/status.mjs",
+    "jira:push-session": "node tools/jira/push-session.mjs"
   },
   "devDependencies": {
     "vite": "^8.0.8"
