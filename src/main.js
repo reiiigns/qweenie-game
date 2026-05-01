@@ -109,6 +109,7 @@ const userColors = {
     dongle13: "#8a2be2",
     justsomekat: "#8a2bdc",
     brifney: "#e7522e",
+	lurker: "#272c35",
     justdollymama: "#f9538f",
     lurking: "#181818",
 	hamflavoring: "#f96053",
@@ -199,6 +200,7 @@ const CORRUPT_BURST_ON_DONTMOVE_FAIL = 2; // # corrupted msgs injected when play
 const REPEAT_WINDOW = 8;
 const REPEAT_MAX_TRIES = 6;
 const recentTexts = []; // ring buffer of recently-shown message text
+let lastChatUser = null;
 
 function rememberRecent(text) {
     if (!text) return;
@@ -207,6 +209,14 @@ function rememberRecent(text) {
 }
 function wasRecent(text) {
     return recentTexts.includes(text);
+}
+
+function pickChatUser(list) {
+    if (!list.length) return null;
+    const candidates = list.length > 1
+        ? list.filter((name) => name !== lastChatUser)
+        : list;
+    return pick(candidates.length ? candidates : list, rand());
 }
 
 function rememberSeedPhrase(text) {
@@ -237,7 +247,7 @@ function injectCorruption(count = 1) {
     for (let i = 0; i < count; i++) {
         const text = pick(chatData.corrupted, rand());
         screenMessages.push({ user: null, text, unified: true, corrupted: true });
-        audioSystem.playMessage({ user: null, text, isSeed: false, unified: true });
+        audioSystem.playMessage({ user: null, text, isSeed: false, unified: true, skipTts: true });
     }
     if (screenMessages.length > 25) screenMessages.shift();
 }
@@ -343,6 +353,7 @@ const FORWARD_GATE_THICKNESS = 0.72;
 const FORWARD_GATE_VISUAL_THICKNESS = 0.04;
 const FORWARD_GATE_CLOSED_OPACITY = 1;
 const FORWARD_GATE_OPEN_DURATION = 1.05;
+const ROOM_ONE_CAMERA_BUTTON_REVEAL_MS = 10000;
 const CAMERA_BUTTON_REVEAL_MIN_MS = 5000;
 const CAMERA_BUTTON_REVEAL_MAX_MS = 10000;
 const BACK_GATE_CLOSE_DELAY_MS = 2000;
@@ -500,7 +511,9 @@ function updatePhotoInteractables() {
 function scheduleCameraButtonReveal(roomIndex, now = performance.now()) {
     const state = cameraButtonStates[roomIndex];
     if (!state || state.revealed || state.revealAt !== Infinity) return;
-    const delay = CAMERA_BUTTON_REVEAL_MIN_MS + rand() * (CAMERA_BUTTON_REVEAL_MAX_MS - CAMERA_BUTTON_REVEAL_MIN_MS);
+    const delay = roomIndex === 0
+        ? ROOM_ONE_CAMERA_BUTTON_REVEAL_MS
+        : CAMERA_BUTTON_REVEAL_MIN_MS + rand() * (CAMERA_BUTTON_REVEAL_MAX_MS - CAMERA_BUTTON_REVEAL_MIN_MS);
     state.revealAt = now + delay;
 }
 
@@ -511,7 +524,7 @@ function revealCameraButton(roomIndex) {
     state.button.visible = true;
     updatePhotoInteractables();
     if (roomController?.getCurrentRoom?.() === roomIndex + 1) {
-        showInteractionMessage('Camera ready', '#b8ffcf', 1600);
+        showInteractionMessage('Something was revealed', '#b8ffcf', 1600);
         audioSystem.playCue?.('button', { volume: 0.65 });
     }
 }
@@ -1003,7 +1016,7 @@ function updateInteractionFeedback() {
         if (object.userData.interactionType === 'camera') {
             object.material.emissive?.setHex(0x880000);
             highlightedObject = object;
-            interactionPrompt.textContent = 'Press E to take photo';
+            interactionPrompt.textContent = 'Press E to reveal something';
             interactionPrompt.style.opacity = '1';
             interactionPrompt.style.color = 'white';
             
@@ -1437,6 +1450,7 @@ function pickNextMessage(room) {
         if (!wasRecent(msg.text)) break;
     }
     if (msg) rememberRecent(msg.text);
+    if (msg?.user) lastChatUser = msg.user;
     return msg;
 }
 
@@ -1469,19 +1483,26 @@ function pickNextMessageRaw(room) {
         if (rand() < 0.5) {
             return { user: progression.seedUser, text: pick(chatData.bleedLines, rand()), unified: false };
         }
-        return { user: pick(otherUsers, rand()), text: pick(chatData.unifiedLines, rand()), unified: false };
+        return { user: pickChatUser(otherUsers), text: pick(chatData.unifiedLines, rand()), unified: false };
     }
 
     // ---- Room 3: identity bleed - others copy seed user's recent phrases ----
     if (room >= 3) {
         // Rare: a seed-phrase echo comes back corrupted (the bleed glitches)
         if (progression.seedPhrases.length && rand() < CORRUPT_CHANCE_R3) {
-            return { user: pick(otherUsers, rand()), text: pick(chatData.corrupted, rand()), unified: false, corrupted: true };
+            return { user: pickChatUser(otherUsers), text: pick(chatData.corrupted, rand()), unified: false, corrupted: true };
+        }
+        // Keep familiar chat present while awareness starts bleeding through.
+        if (rand() < 0.35) {
+            return { user: pickChatUser(otherUsers), text: pick(textList, rand()), unified: false };
+        }
+        if (rand() < 0.25) {
+            return { user: pickChatUser(otherUsers), text: pick(chatData.awarenessLines, rand()), unified: false };
         }
         // 30% chance another user echoes a recent seed phrase
         if (progression.seedPhrases.length && rand() < 0.3) {
             return {
-                user: pick(otherUsers, rand()),
+                user: pickChatUser(otherUsers),
                 text: pick(progression.seedPhrases, rand()),
                 unified: false,
             };
@@ -1494,10 +1515,10 @@ function pickNextMessageRaw(room) {
         }
         // 20% someone says a bleed line themselves
         if (rand() < 0.2) {
-            return { user: pick(otherUsers, rand()), text: pick(chatData.bleedLines, rand()), unified: false };
+            return { user: pickChatUser(otherUsers), text: pick(chatData.bleedLines, rand()), unified: false };
         }
         // Otherwise: normal chatter
-        return { user: pick(otherUsers, rand()), text: pick(textList, rand()), unified: false };
+        return { user: pickChatUser(otherUsers), text: pick(textList, rand()), unified: false };
     }
 
     // ---- Room 2: awareness - chat reacts to idle player, seed user appears more ----
@@ -1506,7 +1527,7 @@ function pickNextMessageRaw(room) {
         // Base 40% at idle, +30% scaled by awareness meter (max 70% when fully aware).
         const awarenessBonus = progression.awareness * 0.3;
         if (progression.idleSeconds > 3 && rand() < 0.4 + awarenessBonus) {
-            const user = rand() < 0.5 ? progression.seedUser : pick(otherUsers, rand());
+            const user = rand() < 0.5 ? progression.seedUser : pickChatUser(otherUsers);
             return { user, text: pick(chatData.awarenessLines, rand()), unified: false };
         }
         // 35% chance seed user speaks normally
@@ -1515,11 +1536,11 @@ function pickNextMessageRaw(room) {
             rememberSeedPhrase(text);
             return { user: progression.seedUser, text, unified: false };
         }
-        return { user: pick(otherUsers, rand()), text: pick(textList, rand()), unified: false };
+        return { user: pickChatUser(otherUsers), text: pick(textList, rand()), unified: false };
     }
 
     // ---- Room 1: baseline - random chat, seed user is silent/hidden ----
-    const user = pick(userList, rand());
+    const user = pickChatUser(userList);
     const text = pick(textList, rand());
     if (user === progression.seedUser) rememberSeedPhrase(text);
     return { user, text, unified: false };
@@ -1678,6 +1699,7 @@ function drawScreenChat(time) {
                 text: msg.text,
                 isSeed: msg.user === progression.seedUser,
                 unified: msg.unified,
+                skipTts: msg.corrupted,
             });
 
             // Room 2 screen glow flicker when chat addresses the player
