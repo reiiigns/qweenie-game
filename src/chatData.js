@@ -17,6 +17,7 @@ export const chatData = {
     'afk_weil_durchfall',
     'McSkwid',
     'REIIIGNS',
+	'lurker',
     'Surtseyan',
     'Moonhowler22',
     'lick_my_potatoes',
@@ -52,6 +53,7 @@ export const chatData = {
     'Vaction by Vacation? I wonder what is smells like.',
     '8 YEARS?!',
     'is this live?',
+	"!lurk",
     'Any plans for a game tonight?',
     "I'm Raaaaandy",
     'hey gf remember me?',
@@ -174,7 +176,10 @@ export const chatData = {
     'i made this for you',
     'happy anniversary',
     'happy streamiversary',
-    'stay',
+    "you're a good weenie",
+    'good strim',
+    'see you in another 8 years',
+    'thank you for all the years',
   ],
 
   // Room 5 — signature beat
@@ -182,6 +187,6 @@ export const chatData = {
     "don't move",
     'stay still',
     'do not move',
-	'Qweenie...',
+    'Qweenie...',
   ],
 };
