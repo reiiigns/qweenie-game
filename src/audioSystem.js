@@ -168,7 +168,7 @@ function updateRoomSmoothing() {
   outputGain.connect(audioCtx.destination);
 
   // ---------------- BLACKOUT MUSIC ----------------
-  const BLACKOUT_MUSIC_VOLUME = 0.86;
+  const BLACKOUT_MUSIC_VOLUME = 0.43;
   const BLACKOUT_MUSIC_FADE_IN = 4;
   const BLACKOUT_MUSIC_FADE_OUT = 7;
   const musicGain = audioCtx.createGain();
