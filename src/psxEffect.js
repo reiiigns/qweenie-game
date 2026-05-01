@@ -3,8 +3,10 @@ import * as THREE from 'three';
 // ═══════════════════════════════════════════════════════════════════
 // TWEAK — PSX STYLE. Every knob here is safe to tune.
 // ═══════════════════════════════════════════════════════════════════
-const PSX_RES_SCALE = 0.59;
-const VERTEX_SNAP = 140;
+const PSX_RES_SCALE = 0.49;
+const VERTEX_SNAP_PIXELS = 4.0;
+const VERTEX_JITTER_PIXELS = 2.0;
+const VERTEX_JITTER_SPEED = 0.55;
 const COLOR_BITS = 5;
 const DITHER = 0.5;
 const FORCE_NEAREST_TEXTURES = true;
@@ -27,7 +29,9 @@ export function createPSXEffect(renderer, scene, camera) {
   target = makeTarget(startW, startH);
 
   const uResolution = { value: new THREE.Vector2(target.width, target.height) };
-  const uSnap = { value: VERTEX_SNAP };
+  const uSnapPixels = { value: VERTEX_SNAP_PIXELS };
+  const uJitterPixels = { value: VERTEX_JITTER_PIXELS };
+  const uTime = { value: 0 };
 
   const postScene = new THREE.Scene();
   const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -78,21 +82,32 @@ export function createPSXEffect(renderer, scene, camera) {
   postScene.add(postQuad);
 
   function patchMaterial(mat) {
-    if (!mat || mat.userData.psxPatched) return;
+    if (!mat || mat.userData.psxPatchedVersion === 2) return;
+    const previousOBC = mat.userData.psxPatchedVersion ? null : mat.onBeforeCompile;
+    mat.userData.psxPatchedVersion = 2;
     mat.userData.psxPatched = true;
-    const originalOBC = mat.onBeforeCompile;
     mat.onBeforeCompile = (shader) => {
-      if (originalOBC) originalOBC(shader);
-      shader.uniforms.uSnap = uSnap;
+      if (previousOBC) previousOBC(shader);
+      shader.uniforms.uSnapPixels = uSnapPixels;
+      shader.uniforms.uJitterPixels = uJitterPixels;
       shader.uniforms.uResolution = uResolution;
-      shader.vertexShader = 'uniform float uSnap;\nuniform vec2 uResolution;\n' + shader.vertexShader;
+      shader.uniforms.uTime = uTime;
+      shader.vertexShader = 'uniform float uSnapPixels;\nuniform float uJitterPixels;\nuniform vec2 uResolution;\nuniform float uTime;\n' + shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace(
         '#include <project_vertex>',
         `
         #include <project_vertex>
-        if (uSnap > 0.5) {
-          vec2 grid = vec2(uSnap);
-          gl_Position.xy = floor(gl_Position.xy / gl_Position.w * grid + 0.5) / grid * gl_Position.w;
+        if (uSnapPixels > 0.5) {
+          vec2 ndc = gl_Position.xy / gl_Position.w;
+          vec2 pixel = (ndc * 0.5 + 0.5) * uResolution;
+          float slowTime = uTime * ${VERTEX_JITTER_SPEED.toFixed(3)};
+          vec2 jitter = vec2(
+            sin(slowTime * 1.7 + pixel.y * 0.011) + sin(slowTime * 0.43 + pixel.x * 0.004),
+            cos(slowTime * 1.3 + pixel.x * 0.009) + sin(slowTime * 0.37 + pixel.y * 0.005)
+          ) * uJitterPixels;
+          pixel = floor((pixel + jitter) / uSnapPixels + 0.5) * uSnapPixels;
+          ndc = (pixel / uResolution - 0.5) * 2.0;
+          gl_Position.xy = ndc * gl_Position.w;
         }
         `,
       );
@@ -144,6 +159,7 @@ export function createPSXEffect(renderer, scene, camera) {
   function render() {
     frameCount++;
     if (frameCount % autoRescanInterval === 0) rescan();
+    uTime.value = performance.now() * 0.001;
     const prevTarget = renderer.getRenderTarget();
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
