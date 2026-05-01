@@ -8,7 +8,7 @@ const OBS_CAMERA_CROP = {
     enabled: true,
     centerX: 0.35,
     centerY: 0.5,
-    height: 0.845,
+    height: 1,
     aspect: 4 / 5
 };
 
