@@ -26,8 +26,8 @@ const GLOBAL_VOLUME = 0.999398;
   const ROOM_MIX = {
     0: { hum: 0.09, tone: 0.00, chatter: 0.00, ttsChance: 0.00 },
     1: { hum: 0.07, tone: 0.50, chatter: 0.121, ttsChance: 0.00 },
-    2: { hum: 0.08, tone: 0.48, chatter: 0.143, ttsChance: 0.00 },
-    3: { hum: 0.09, tone: 0.44, chatter: 0.176, ttsChance: 0.0525 },
+    2: { hum: 0.08, tone: 0.48, chatter: 0.143, ttsChance: 0.07 },
+    3: { hum: 0.09, tone: 0.44, chatter: 0.176, ttsChance: 0.30 },
     4: { hum: 0.10, tone: 0.40, chatter: 0.209, ttsChance: 0.18 },
     5: { hum: 0.10, tone: 0.38, chatter: 0.231, ttsChance: 0.32 },
   };
@@ -640,10 +640,12 @@ function speakNext() {
 
     // TTS layer — probabilistic gate is inside enqueueSpeech (mix.ttsChance).
     // Means Room 3 gets sparse slip-through, Room 5 always speaks.
-    const fillRoomFiveGap = currentRoom >= 5 && Math.random() < 0.65;
-    enqueueSpeech(msg.text, { isSeed: currentRoom >= 5 ? true : isSeed, force: fillRoomFiveGap });
-    if (currentRoom >= 5 && Math.random() < 0.07) {
-      enqueueSpeech('happy anniversary', { isSeed: true, force: true });
+    if (!msg.skipTts) {
+      const fillRoomFiveGap = currentRoom >= 5 && Math.random() < 0.65;
+      enqueueSpeech(msg.text, { isSeed: currentRoom >= 5 ? true : isSeed, force: fillRoomFiveGap });
+      if (currentRoom >= 5 && Math.random() < 0.07) {
+        enqueueSpeech('happy anniversary', { isSeed: true, force: true });
+      }
     }
 
     // Room 5: seed user dominates — boost cadence call with seed styling too
