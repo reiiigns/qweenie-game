@@ -19,7 +19,7 @@ const GAME_SCREENS = {
     CREDITS: 'credits',
 };
 const ROOM_FIVE_BLACKOUT_TRIGGER_MS = 30000;
-const FINALE_EXIT_BUTTON_DELAY_MS = 15000;
+const FINALE_EXIT_BUTTON_DELAY_MS = 25000;
 const FINALE_EXIT_BUTTON_DISTANCE = 2.15;
 const TARGET_FRAME_MS = 1000 / 30;
 
@@ -43,7 +43,7 @@ const WALL_TEXTURES = Object.values(_wallImageMods).map((url) => {
 
 // TWEAK — wall image frequency per room (index 0 = Room 1). Increases with dread.
 // Room 1-2 are clean; Room 3 has a few scattered images, Room 5 is covered in them.
-const WALL_IMAGE_COUNTS = [0, 0, 3, 7, 22];
+const WALL_IMAGE_COUNTS = [0, 1, 5, 12, 30];
 
 // ------------------- UTIL -------------------
 function hashString(str) {
@@ -91,7 +91,7 @@ const emotes = {
 };
 
 function parseEmotes(text) {
-    return text.replace(/:w+: /g, (match) => emotes[match] || match);
+    return text.replace(/:[a-z0-9_+-]+:/gi, (match) => emotes[match.toLowerCase()] || match);
 }
 
 const userColors = {
