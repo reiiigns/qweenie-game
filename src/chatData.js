@@ -100,6 +100,8 @@ export const chatData = {
 	"SHE'S A FISH??",
 	"the committee is concerned...",
 	"has someone fucked a mchicken or somth i dont know about",
+	'Men will put their dick in literally anything',
+	'Chicken....is sexy',
 	
 	
   ],
@@ -121,7 +123,7 @@ export const chatData = {
     'we can see you',
     'move',
     'turn around',
-    'bro are you even watching',
+    'weenie?',
     'answer',
     'are you there',
     'stop staring',
@@ -150,7 +152,6 @@ export const chatData = {
     'we know',
     'we remember',
     'you stayed',
-    'you watched',
     'we are here',
     "you're with us",
 	"Qweenie?",
@@ -162,7 +163,6 @@ export const chatData = {
   // Room 5 — direct address, identity reveal
   revealLines: [
     'you stayed',
-    'you watched',
     "you're here with me",
     'i see you',
     'hi',
@@ -182,5 +182,6 @@ export const chatData = {
     "don't move",
     'stay still',
     'do not move',
+	'Qweenie...',
   ],
 };
